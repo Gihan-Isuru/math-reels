@@ -1,3 +1,4 @@
+import {NewComposition} from "./NewComposition";
 import {Composition} from "remotion";
 import {MeetAgain} from "./templates/meet-again/MeetAgain";
 import {pi314, pi227} from "./reels";
@@ -24,6 +25,14 @@ export const Root = () => {
           defaultProps={spec}
         />
       ))}
+      <Composition
+        id="NewComposition"
+        component={NewComposition}
+        durationInFrames={750}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };
