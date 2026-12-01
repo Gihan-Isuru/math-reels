@@ -1,9 +1,11 @@
-import React from "react";
+import React, {useMemo} from "react";
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from "remotion";
 import {PoppinsFontFamily, loadPoppins} from "../../theme/fonts";
 import {theme} from "../../theme/tokens";
 import {Stage} from "../../primitives/Stage";
 import {parseRatio, rationalProduct} from "../../core/ratio";
+import {planMeetAgain} from "./plan";
+import {frameState} from "./frameState";
 
 loadPoppins("normal", {weights: ["400", "600"], subsets: ["latin"]});
 
@@ -12,10 +14,12 @@ export const MeetAgain: React.FC = () => {
   const {fps, durationInFrames} = useVideoConfig();
   const omega2 = 3.14;
   const ratio = parseRatio("3.14");
-  const tEnd = 2 * Math.PI * 50;
-  const t = (frame / (durationInFrames - 1)) * tEnd;
-  const attempt = Math.min(50, Math.floor(t / (2 * Math.PI)) + 1);
-  void fps;
+  const plan = useMemo(
+    () => planMeetAgain("3.14", fps, durationInFrames / fps),
+    [fps, durationInFrames],
+  );
+  const state = frameState(plan, frame);
+  const {t, attempt} = state;
 
   return (
     <AbsoluteFill
