@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef} from "react";
+import React, {useLayoutEffect, useMemo, useRef} from "react";
 import {AbsoluteFill} from "remotion";
 import {fitCamera, projectPoint} from "../core/camera";
 import {jointPositions, targetPoint} from "../core/phasors";
@@ -29,7 +29,7 @@ export const Stage: React.FC<StageProps> = ({
     [omega2, tEnd],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -53,7 +53,7 @@ export const Stage: React.FC<StageProps> = ({
     context.strokeStyle = goldMix > 0.5
       ? `rgba(236,198,84,${0.55 + goldMix * 0.05})`
       : `rgba(248,245,239,${0.55 - goldMix * 0.1})`;
-    context.lineWidth = 1.6 / camera.scale;
+    context.lineWidth = 1.6;
     context.beginPath();
     for (let i = 0; i < sampleCount; i++) {
       const world = [points[i * 2], points[i * 2 + 1]] as Vec;
@@ -61,6 +61,9 @@ export const Stage: React.FC<StageProps> = ({
       if (i === 0) context.moveTo(screen[0], screen[1]);
       else context.lineTo(screen[0], screen[1]);
     }
+    const [, , liveTip] = jointPositions(t, omega2);
+    const liveTipScreen = screenPoint(liveTip);
+    context.lineTo(liveTipScreen[0], liveTipScreen[1]);
     context.stroke();
     context.restore();
 
