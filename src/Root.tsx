@@ -1,11 +1,11 @@
 import {Composition} from "remotion";
-import {IntroLayout} from "./primitives/ReelLayout";
+import {MeetAgain} from "./templates/meet-again/MeetAgain";
 
 export const Root = () => {
   return (
     <Composition
       id="pi-3-14"
-      component={IntroLayout}
+      component={MeetAgain}
       durationInFrames={750}
       fps={30}
       width={1080}
