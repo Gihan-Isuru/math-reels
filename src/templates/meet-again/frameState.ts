@@ -9,6 +9,7 @@ export type FrameState = {
   beat: Plan["beats"][number]["kind"];
   beatProgress: number;
   camera: {center: [number, number]; scale: number};
+  goldMix: number;
 };
 
 export function frameState(plan: Plan, frame: number): FrameState {
@@ -28,6 +29,10 @@ export function frameState(plan: Plan, frame: number): FrameState {
   );
 
   const camera = interpolateCamera(plan.camera, frame);
+  const meetBeat = plan.beats.find(({kind}) => kind === "meet");
+  const goldStart = meetBeat?.f0 ?? plan.durationInFrames;
+  const goldEnd = meetBeat?.f1 ?? plan.durationInFrames;
+  const goldMix = clamp01((frame - goldStart) / Math.max(1, goldEnd - goldStart));
 
-  return {t, attempt, lastCheck, beat: beat.kind, beatProgress, camera};
+  return {t, attempt, lastCheck, beat: beat.kind, beatProgress, camera, goldMix};
 }

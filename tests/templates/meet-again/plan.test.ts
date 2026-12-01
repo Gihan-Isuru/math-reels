@@ -57,4 +57,12 @@ describe("meet-again planner", () => {
     expect(heldCamera.center).toEqual([2, 0]);
     expect(heldCamera.scale).toBeGreaterThan(interpolateCamera(plan.camera, 0).scale);
   });
+
+  it("starts the gold trail at the meet beat", () => {
+    const stateBefore = frameState(plan, 600);
+    const stateAtMeet = frameState(plan, 660);
+    expect(stateBefore.goldMix).toBeGreaterThanOrEqual(0);
+    expect(stateBefore.goldMix).toBeLessThan(1);
+    expect(stateAtMeet.goldMix).toBeGreaterThan(0);
+  });
 });

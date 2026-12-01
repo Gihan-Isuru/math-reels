@@ -10,9 +10,17 @@ type StageProps = {
   t: number;
   omega2: number;
   camera?: {center: [number, number]; scale: number};
+  goldMix?: number;
+  meetProgress?: number;
 };
 
-export const Stage: React.FC<StageProps> = ({t, omega2, camera: cameraOverride}) => {
+export const Stage: React.FC<StageProps> = ({
+  t,
+  omega2,
+  camera: cameraOverride,
+  goldMix = 0,
+  meetProgress = 0,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tEnd = 2 * Math.PI * 50;
   const points = useMemo(
@@ -41,8 +49,10 @@ export const Stage: React.FC<StageProps> = ({t, omega2, camera: cameraOverride})
 
     context.save();
     context.globalCompositeOperation = "lighter";
-    context.strokeStyle = theme.trail;
-    context.lineWidth = 1.6;
+    context.strokeStyle = goldMix > 0.5
+      ? `rgba(236,198,84,${0.55 + goldMix * 0.05})`
+      : `rgba(248,245,239,${0.55 - goldMix * 0.1})`;
+    context.lineWidth = 1.6 / camera.scale;
     context.beginPath();
     for (let i = 0; i < sampleCount; i++) {
       const world = [points[i * 2], points[i * 2 + 1]] as Vec;
@@ -82,6 +92,23 @@ export const Stage: React.FC<StageProps> = ({t, omega2, camera: cameraOverride})
     context.arc(tipScreen[0], tipScreen[1], 8, 0, Math.PI * 2);
     context.fill();
     context.restore();
+
+    if (meetProgress > 0) {
+      context.save();
+      context.globalAlpha = 1 - meetProgress;
+      context.strokeStyle = theme.accent;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.arc(
+        targetScreen[0],
+        targetScreen[1],
+        9 + meetProgress * 90,
+        0,
+        Math.PI * 2,
+      );
+      context.stroke();
+      context.restore();
+    }
 
     context.save();
     context.shadowColor = "rgba(236,198,84,0.95)";

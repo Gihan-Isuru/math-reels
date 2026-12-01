@@ -19,7 +19,12 @@ export const MeetAgain: React.FC = () => {
     [fps, durationInFrames],
   );
   const state = frameState(plan, frame);
-  const {t, attempt, camera} = state;
+  const {t, attempt, camera, goldMix, beat, beatProgress} = state;
+  const isIntro = beat === "intro";
+  const isMeet = beat === "meet";
+  const isOutro = beat === "outro";
+  const meetProgress = isMeet ? beatProgress : 0;
+  const labelOpacity = attempt <= 3 ? 1 : attempt <= 6 ? 0.5 : 0;
 
   return (
     <AbsoluteFill
@@ -30,7 +35,24 @@ export const MeetAgain: React.FC = () => {
         textAlign: "center",
       }}
     >
-      <Stage t={t} omega2={omega2} camera={camera} />
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.04,
+          pointerEvents: "none",
+          backgroundImage:
+            "repeating-linear-gradient(45deg, transparent 0, rgba(255,255,255,0.18) 1px, transparent 2px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.10) 0, transparent 1px, rgba(255,255,255,0.10) 2px)",
+          backgroundSize: "3px 3px",
+        }}
+      />
+      <Stage
+        t={t}
+        omega2={omega2}
+        camera={camera}
+        goldMix={goldMix}
+        meetProgress={meetProgress}
+      />
       <div
         style={{
           position: "absolute",
@@ -55,8 +77,38 @@ export const MeetAgain: React.FC = () => {
           fontSize: 36,
         }}
       >
-        attempt {attempt}
+        {isMeet || isOutro ? `met on attempt ${attempt}` : `attempt ${attempt}`}
       </div>
+      {attempt <= 6 && (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: 806,
+              transform: "translate(70px, -48px)",
+              color: theme.text,
+              fontSize: 32,
+              opacity: labelOpacity,
+            }}
+          >
+            you
+          </div>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: 806,
+              transform: "translate(70px, 18px)",
+              color: theme.accent,
+              fontSize: 32,
+              opacity: labelOpacity,
+            }}
+          >
+            the right person
+          </div>
+        </>
+      )}
       <div
         style={{
           position: "absolute",
@@ -66,7 +118,11 @@ export const MeetAgain: React.FC = () => {
           fontSize: 46,
         }}
       >
-        {attempt} × 3.14 = {rationalProduct(attempt, ratio)}
+        {isIntro
+          ? "e^{it} + e^{3.14it}"
+          : isMeet || isOutro
+            ? "k × π is never a whole number"
+            : `${attempt} × 3.14 = ${rationalProduct(attempt, ratio)}`}
       </div>
       <div
         style={{
