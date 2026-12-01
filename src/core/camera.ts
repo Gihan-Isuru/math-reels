@@ -5,6 +5,11 @@ export type Camera = {
   scale: number;
 };
 
+export type CameraKey = {
+  center: Vec;
+  logScale: number;
+};
+
 export function fitCamera(
   width = 1080,
   height = 1920,

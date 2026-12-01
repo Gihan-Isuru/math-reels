@@ -9,9 +9,10 @@ import {theme} from "../theme/tokens";
 type StageProps = {
   t: number;
   omega2: number;
+  camera?: {center: [number, number]; scale: number};
 };
 
-export const Stage: React.FC<StageProps> = ({t, omega2}) => {
+export const Stage: React.FC<StageProps> = ({t, omega2, camera: cameraOverride}) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tEnd = 2 * Math.PI * 50;
   const points = useMemo(
@@ -27,9 +28,11 @@ export const Stage: React.FC<StageProps> = ({t, omega2}) => {
     if (!context) return;
 
     context.clearRect(0, 0, canvas.width, canvas.height);
-    const camera = fitCamera();
+    const camera = cameraOverride ?? fitCamera();
     const origin: Vec = [540, 870];
 
+    const worldOrigin: Vec = [0, 0];
+    const screenOrigin = projectPoint(camera, origin, worldOrigin);
     const screenPoint = (point: Vec) => projectPoint(camera, origin, point);
     const sampleCount = Math.min(
       points.length / 2,
@@ -58,14 +61,14 @@ export const Stage: React.FC<StageProps> = ({t, omega2}) => {
     context.strokeStyle = "rgba(248,245,239,0.95)";
     context.lineWidth = 2;
     context.beginPath();
-    context.moveTo(origin[0], origin[1]);
+    context.moveTo(screenOrigin[0], screenOrigin[1]);
     context.lineTo(elbowScreen[0], elbowScreen[1]);
     context.lineTo(tipScreen[0], tipScreen[1]);
     context.stroke();
 
     context.fillStyle = theme.text;
     context.beginPath();
-    context.arc(origin[0], origin[1], 5, 0, Math.PI * 2);
+    context.arc(screenOrigin[0], screenOrigin[1], 5, 0, Math.PI * 2);
     context.fill();
     context.beginPath();
     context.arc(elbowScreen[0], elbowScreen[1], 5, 0, Math.PI * 2);
@@ -88,7 +91,7 @@ export const Stage: React.FC<StageProps> = ({t, omega2}) => {
     context.arc(targetScreen[0], targetScreen[1], 9, 0, Math.PI * 2);
     context.fill();
     context.restore();
-  }, [points, t, omega2]);
+  }, [points, t, omega2, cameraOverride]);
 
   return (
     <AbsoluteFill>

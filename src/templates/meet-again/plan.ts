@@ -100,10 +100,40 @@ export function planMeetAgain(
   beats.push({kind: "outro", f0: durationInFrames - outroFrames, f1: durationInFrames});
 
   const fitScale = (1080 * 0.735) / 4;
+  const fitLogScale = Math.log(fitScale);
+  const target: [number, number] = [2, 0];
   const camera: Keyframe<CameraKey>[] = [
-    {frame: 0, value: {center: [0, 0], logScale: Math.log(fitScale)}},
-    {frame: durationInFrames, value: {center: [0, 0], logScale: Math.log(fitScale)}},
+    {frame: 0, value: {center: [0, 0], logScale: fitLogScale}},
   ];
+
+  for (const checkpoint of checkpoints) {
+    if (checkpoint.kind !== "near" && checkpoint.kind !== "meet") continue;
+    const t = 2 * Math.PI * checkpoint.k;
+    const checkpointFrame = time.find(({value}) => Math.abs(value - t) < 1e-9)?.frame;
+    if (checkpointFrame === undefined) continue;
+
+    const missScale = checkpoint.miss > 0
+      ? (1080 * 0.25) / checkpoint.miss
+      : fitScale * 40;
+    const focusScale = Math.min(fitScale * 40, missScale);
+    const focusLogScale = Math.log(focusScale);
+    const pre = Math.max(introFrames, checkpointFrame - 18);
+    const hold = checkpointFrame + (checkpoint.kind === "meet" ? 30 : 12);
+    const post = Math.min(durationInFrames - outroFrames, hold + 18);
+
+    camera.push(
+      {frame: pre, value: {center: [0, 0], logScale: fitLogScale}, ease: "smooth"},
+      {frame: checkpointFrame, value: {center: target, logScale: focusLogScale}, ease: "smooth"},
+      {frame: hold, value: {center: target, logScale: focusLogScale}, ease: "smooth"},
+      {frame: post, value: {center: [0, 0], logScale: fitLogScale}, ease: "smooth"},
+    );
+  }
+
+  camera.push({
+    frame: durationInFrames,
+    value: {center: [0, 0], logScale: fitLogScale},
+  });
+  camera.sort((a, b) => a.frame - b.frame);
 
   return {
     fps,

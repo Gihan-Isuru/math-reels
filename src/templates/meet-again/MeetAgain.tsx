@@ -19,7 +19,7 @@ export const MeetAgain: React.FC = () => {
     [fps, durationInFrames],
   );
   const state = frameState(plan, frame);
-  const {t, attempt} = state;
+  const {t, attempt, camera} = state;
 
   return (
     <AbsoluteFill
@@ -30,7 +30,7 @@ export const MeetAgain: React.FC = () => {
         textAlign: "center",
       }}
     >
-      <Stage t={t} omega2={omega2} />
+      <Stage t={t} omega2={omega2} camera={camera} />
       <div
         style={{
           position: "absolute",

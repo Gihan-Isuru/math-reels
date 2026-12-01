@@ -1,5 +1,6 @@
 import {frameToTime, clamp01} from "../../core/timeline";
 import type {Plan} from "./plan";
+import {interpolateCamera} from "../../core/cameraKey";
 
 export type FrameState = {
   t: number;
@@ -7,6 +8,7 @@ export type FrameState = {
   lastCheck: Plan["checkpoints"][number] | null;
   beat: Plan["beats"][number]["kind"];
   beatProgress: number;
+  camera: {center: [number, number]; scale: number};
 };
 
 export function frameState(plan: Plan, frame: number): FrameState {
@@ -25,5 +27,7 @@ export function frameState(plan: Plan, frame: number): FrameState {
     (frame - beat.f0) / Math.max(1, beat.f1 - beat.f0),
   );
 
-  return {t, attempt, lastCheck, beat: beat.kind, beatProgress};
+  const camera = interpolateCamera(plan.camera, frame);
+
+  return {t, attempt, lastCheck, beat: beat.kind, beatProgress, camera};
 }

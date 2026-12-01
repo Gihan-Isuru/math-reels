@@ -35,12 +35,20 @@ export function buildCheckpoints(
   const nearKs = ratio.kind === "irrational"
     ? missValues
         .filter(({k}) => k > 0)
-        .sort((a, b) => a.miss - b.miss || a.k - b.k)
+        .sort((a, b) => {
+          const difference = a.miss - b.miss;
+          if (Math.abs(difference) < 1e-9) return a.k - b.k;
+          return difference;
+        })
         .slice(0, closeUps)
         .map(({k}) => k)
     : missValues
         .filter(({k}) => k !== K)
-        .sort((a, b) => a.miss - b.miss || a.k - b.k)
+        .sort((a, b) => {
+          const difference = a.miss - b.miss;
+          if (Math.abs(difference) < 1e-9) return a.k - b.k;
+          return difference;
+        })
         .slice(0, closeUps)
         .map(({k}) => k);
 

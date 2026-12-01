@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 import {frameToTime} from "../../../src/core/timeline";
 import {planMeetAgain} from "../../../src/templates/meet-again/plan";
 import {frameState} from "../../../src/templates/meet-again/frameState";
+import {interpolateCamera} from "../../../src/core/cameraKey";
 
 describe("meet-again planner", () => {
   const plan = planMeetAgain("3.14", 30, 25);
@@ -41,5 +42,19 @@ describe("meet-again planner", () => {
   it("derives attempt and beat state per frame", () => {
     expect(frameState(plan, 0).beat).toBe("intro");
     expect(frameState(plan, 100).attempt).toBeGreaterThan(1);
+  });
+
+  it("creates a focused camera for the near miss and meet", () => {
+    const near = plan.checkpoints.find(({kind}) => kind === "near");
+    expect(near?.k).toBe(7);
+
+    const focusedKeys = plan.camera.filter(
+      ({value}) => value.center[0] === 2 && value.center[1] === 0,
+    );
+    expect(focusedKeys.length).toBeGreaterThanOrEqual(4);
+
+    const heldCamera = interpolateCamera(plan.camera, focusedKeys[0].frame);
+    expect(heldCamera.center).toEqual([2, 0]);
+    expect(heldCamera.scale).toBeGreaterThan(interpolateCamera(plan.camera, 0).scale);
   });
 });
