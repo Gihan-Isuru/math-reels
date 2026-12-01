@@ -6,17 +6,26 @@ import {Stage} from "../../primitives/Stage";
 import {parseRatio, rationalProduct} from "../../core/ratio";
 import {planMeetAgain} from "./plan";
 import {frameState} from "./frameState";
+import type {MeetAgainSpec} from "./schema";
 
 loadPoppins("normal", {weights: ["400", "600"], subsets: ["latin"]});
 
-export const MeetAgain: React.FC = () => {
+export const MeetAgain: React.FC<MeetAgainSpec> = (spec) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
-  const omega2 = 3.14;
-  const ratio = parseRatio("3.14");
+  const ratio = parseRatio(spec.x);
+  const omega2 = ratio.kind === "rational"
+    ? Number(ratio.p) / Number(ratio.q)
+    : ratio.value;
   const plan = useMemo(
-    () => planMeetAgain("3.14", fps, durationInFrames / fps),
-    [fps, durationInFrames],
+    () => planMeetAgain(
+      spec.x,
+      fps,
+      durationInFrames / fps,
+      spec.pacing?.teachAttempts ?? 3,
+      spec.pacing?.closeUps ?? 1,
+    ),
+    [spec.x, spec.pacing, fps, durationInFrames],
   );
   const state = frameState(plan, frame);
   const {t, attempt, camera, goldMix, beat, beatProgress} = state;
@@ -48,6 +57,7 @@ export const MeetAgain: React.FC = () => {
       />
       <Stage
         t={t}
+        tEnd={plan.tEnd}
         omega2={omega2}
         camera={camera}
         goldMix={goldMix}
@@ -64,8 +74,11 @@ export const MeetAgain: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        If π were 3.14, we'd meet{" "}
-        <span style={{color: theme.accent}}>again</span>
+        {spec.copy.headline.split(/(again)/).map((part, index) =>
+          part === "again"
+            ? <span key={index} style={{color: theme.accent}}>again</span>
+            : <React.Fragment key={index}>{part}</React.Fragment>,
+        )}
       </div>
       <div
         style={{
@@ -77,7 +90,9 @@ export const MeetAgain: React.FC = () => {
           fontSize: 36,
         }}
       >
-        {isMeet || isOutro ? `met on attempt ${attempt}` : `attempt ${attempt}`}
+        {isMeet || isOutro
+          ? spec.copy.counterMet.replace("{k}", String(attempt))
+          : spec.copy.counter.replace("{k}", String(attempt))}
       </div>
       {attempt <= 6 && (
         <>
@@ -92,7 +107,7 @@ export const MeetAgain: React.FC = () => {
               opacity: labelOpacity,
             }}
           >
-            you
+            {spec.copy.tipLabel}
           </div>
           <div
             style={{
@@ -105,7 +120,7 @@ export const MeetAgain: React.FC = () => {
               opacity: labelOpacity,
             }}
           >
-            the right person
+            {spec.copy.targetLabel}
           </div>
         </>
       )}
@@ -119,10 +134,13 @@ export const MeetAgain: React.FC = () => {
         }}
       >
         {isIntro
-          ? "e^{it} + e^{3.14it}"
+          ? spec.copy.introFormula
           : isMeet || isOutro
-            ? "k × π is never a whole number"
-            : `${attempt} × 3.14 = ${rationalProduct(attempt, ratio)}`}
+            ? spec.copy.punchline
+            : spec.copy.checkFormula
+                .replace("{k}", String(attempt))
+                .replace("{x}", spec.x)
+                .replace("{kx}", rationalProduct(attempt, ratio))}
       </div>
       <div
         style={{
@@ -134,7 +152,7 @@ export const MeetAgain: React.FC = () => {
           fontSize: 34,
         }}
       >
-        <span style={{color: theme.accent}}>odd</span>theorems
+        <span style={{color: theme.accent}}>{spec.brand.lead}</span>{spec.brand.tail}
       </div>
     </AbsoluteFill>
   );

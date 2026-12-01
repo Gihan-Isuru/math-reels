@@ -1,22 +1,29 @@
 import {Composition} from "remotion";
 import {MeetAgain} from "./templates/meet-again/MeetAgain";
+import {pi314, pi227} from "./reels";
+import {MeetAgainSchema} from "./templates/meet-again/schema";
 
 export const Root = () => {
   return (
-    <Composition
-      id="pi-3-14"
-      component={MeetAgain}
-      durationInFrames={750}
-      fps={30}
-      width={1080}
-      height={1920}
-      defaultProps={{
-        headline: "If π were 3.14, we'd meet again",
-        counter: "attempt 1",
-        formula: "e^{it} + e^{3.14it}",
-        brandLead: "odd",
-        brandTail: "theorems",
-      }}
-    />
+    <>
+      {[pi314, pi227].map((spec) => (
+        <Composition
+          key={spec.id}
+          id={spec.id}
+          component={MeetAgain}
+          schema={MeetAgainSchema}
+          calculateMetadata={({props}) => {
+            const fps = props.pacing?.fps ?? 30;
+            const seconds = props.pacing?.seconds ?? 25;
+            return {durationInFrames: fps * seconds, fps};
+          }}
+          fps={30}
+          durationInFrames={750}
+          width={1080}
+          height={1920}
+          defaultProps={spec}
+        />
+      ))}
+    </>
   );
 };

@@ -8,6 +8,7 @@ import {theme} from "../theme/tokens";
 
 type StageProps = {
   t: number;
+  tEnd?: number;
   omega2: number;
   camera?: {center: [number, number]; scale: number};
   goldMix?: number;
@@ -16,13 +17,13 @@ type StageProps = {
 
 export const Stage: React.FC<StageProps> = ({
   t,
+  tEnd = 2 * Math.PI * 50,
   omega2,
   camera: cameraOverride,
   goldMix = 0,
   meetProgress = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const tEnd = 2 * Math.PI * 50;
   const points = useMemo(
     () => sampleCurve(tEnd, omega2),
     [omega2, tEnd],
